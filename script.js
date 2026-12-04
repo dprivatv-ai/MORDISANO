@@ -15,3 +15,8 @@ if(consult) consult.addEventListener("submit",e=>{
  const msg=`Hola MORDISANO, deseo solicitar orientación especializada. Nombre: ${d.get("nombre")}. Correo: ${d.get("correo")}. Mascota: ${d.get("mascota")}. Consulta: ${d.get("consulta")}`;
  window.open(waLink(msg),"_blank","noopener");
 });
+
+// Acceso global al espacio privado de clientes.
+if (links && !links.querySelector('a[href="auth.html"]')) {
+ const accountLink=document.createElement("a"); accountLink.href="auth.html"; accountLink.textContent="Mi cuenta"; accountLink.className="account-nav-link"; links.append(accountLink);
+}
