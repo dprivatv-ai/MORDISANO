@@ -1,0 +1,12 @@
+(() => {
+const url=window.MORDISANO_SUPABASE_URL,key=window.MORDISANO_SUPABASE_ANON_KEY;
+const ready=window.supabase&&url&&key&&!url.includes("TU-PROYECTO")&&!key.includes("TU_ANON_KEY");
+const db=ready?window.supabase.createClient(url,key):null, msg=document.getElementById("auth-message"), login=document.getElementById("login-form"), reg=document.getElementById("register-form");
+const say=(s,err=false)=>{msg.textContent=s;msg.className=err?"auth-message error":"auth-message";};
+const tabs=(mode)=>{login.hidden=mode!=="login";reg.hidden=mode!=="register";document.getElementById("tab-login").classList.toggle("active",mode==="login");document.getElementById("tab-register").classList.toggle("active",mode==="register");say("");};
+document.getElementById("tab-login").onclick=()=>tabs("login");document.getElementById("tab-register").onclick=()=>tabs("register");
+if(!ready)say("La cuenta todavía no está conectada. El administrador debe completar la configuración de Supabase.",true);
+login.addEventListener("submit",async e=>{e.preventDefault();if(!db)return;const f=new FormData(login);try{const {error}=await db.auth.signInWithPassword({email:f.get("email"),password:f.get("password")});if(error)throw error;location.href="cuenta.html";}catch(x){say(x.message||"No se pudo iniciar sesión.",true);}});
+reg.addEventListener("submit",async e=>{e.preventDefault();if(!db)return;const f=new FormData(reg);try{const {data,error}=await db.auth.signUp({email:f.get("email"),password:f.get("password"),options:{data:{full_name:f.get("name")},emailRedirectTo:location.origin+location.pathname.replace("auth.html","cuenta.html")}});if(error)throw error;say(data.session?"Cuenta creada.":"Registro recibido. Revisa tu correo para confirmar la cuenta.");if(data.session)setTimeout(()=>location.href="cuenta.html",800);}catch(x){say(x.message||"No se pudo crear la cuenta.",true);}});
+document.getElementById("forgot-password").onclick=async()=>{if(!db)return;const email=document.getElementById("login-email").value.trim();if(!email){say("Escribe tu correo para solicitar la recuperación.",true);return;}try{const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname.replace("auth.html","restablecer.html")});if(error)throw error;say("Si el correo está registrado, recibirás instrucciones para restablecer la contraseña.");}catch(x){say(x.message||"No se pudo procesar la solicitud.",true);}};
+})();
